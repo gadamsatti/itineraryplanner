@@ -1,0 +1,42 @@
+{
+  // Run & Debug configurations for the Itinerary Planner (Dart/Flutter extension).
+  // Pick one in the Run and Debug panel, or press F5 for the first.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Itinerary Planner (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Itinerary Planner (profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile"
+    },
+    {
+      "name": "Itinerary Planner (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release"
+    },
+    {
+      "name": "Itinerary Planner (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "args": ["--no-web-resources-cdn"]
+    },
+    {
+      "name": "All tests",
+      "request": "launch",
+      "type": "dart",
+      "program": "test/"
+    }
+  ]
+}

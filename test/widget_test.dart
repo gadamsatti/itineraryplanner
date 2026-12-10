@@ -1,30 +1,70 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:itinerary_planner/data/sample.dart';
+import 'package:itinerary_planner/data/store.dart';
 import 'package:itinerary_planner/main.dart';
 
+Future<void> _settle(WidgetTester tester) async {
+  // Some widgets animate forever (backdrop plane, empty states), so pump a
+  // while instead of waiting for everything to stop.
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() {});
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('empty home offers to plan a trip', (tester) async {
+    final store = TripStore(MemoryStorage());
+    await store.load();
+    await tester.pumpWidget(ItineraryApp(store: store));
+    await _settle(tester);
+    expect(find.text('Plan your first adventure'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.tap(find.text('Explore a sample trip'));
+    await _settle(tester);
+    expect(find.text('Goa Getaway'), findsWidgets);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('every tab of a trip opens', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final store = TripStore(MemoryStorage());
+    await store.load();
+    store.add(sampleTrip());
+    await tester.pumpWidget(ItineraryApp(store: store));
+    await _settle(tester);
+
+    await tester.tap(find.text('Goa Getaway').first);
+    await _settle(tester);
+    // Itinerary first.
+    expect(find.text('Day 1'), findsWidgets);
+    expect(find.text('Lunch at a beach shack'), findsOneWidget);
+
+    await tester.tap(find.text('Overview'));
+    await _settle(tester);
+    expect(find.text('Trip readiness'), findsOneWidget);
+
+    await tester.tap(find.text('Bookings'));
+    await _settle(tester);
+    expect(find.text('Tickets · 2'), findsOneWidget);
+
+    await tester.tap(find.text('Money'));
+    await _settle(tester);
+    expect(find.text('Spent so far'), findsOneWidget);
+    await tester.tap(find.text('Budget'));
+    await _settle(tester);
+    expect(find.text('Planned vs actual'), findsOneWidget);
+    await tester.tap(find.text('Split'));
+    await _settle(tester);
+    expect(find.text('Settle up'), findsOneWidget);
+
+    await tester.tap(find.text('Memories'));
+    await _settle(tester);
+    expect(find.textContaining('Memories live on your phone'), findsOneWidget);
   });
 }

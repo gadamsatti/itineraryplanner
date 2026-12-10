@@ -70,7 +70,7 @@ jobs:
         run: flutter build appbundle --release --build-name=${{ steps.version.outputs.name }} --build-number=${{ steps.version.outputs.code }}
 
       - name: Build web
-        run: flutter build web --release --base-href /
+        run: flutter build web --release --base-href / --no-web-resources-cdn
 
       - name: Collect artifacts
         run: |
